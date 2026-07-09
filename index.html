@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRC Team Availability</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px; color: #111827; background: #fff; padding: 24px;
+}
+h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; color: #111827; }
+.subtitle { color: #6B7280; font-size: 12px; margin-bottom: 6px; }
+.legend { display: flex; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #6B7280; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+.calendar-wrap { overflow-x: auto; }
+table { border-collapse: collapse; }
+.th-name { width: 116px; min-width: 116px; padding: 0 10px 4px 0; position: sticky; left: 0; background: #fff; z-index: 2; }
+.th-day { min-width: 28px; width: 28px; padding: 0 1px 2px; text-align: center; font-size: 10px; font-weight: 500; color: #9CA3AF; }
+.th-day.we { color: #D1D5DB; }
+.th-day.ws { border-left: 2px solid #E5E7EB; }
+.th-date { min-width: 28px; width: 28px; padding: 0 1px 6px; text-align: center; font-size: 11px; font-weight: 600; color: #374151; }
+.th-date.we { color: #D1D5DB; }
+.th-date.ws { border-left: 2px solid #E5E7EB; }
+.ml { font-size: 9px; display: block; color: #9CA3AF; line-height: 1.2; }
+.td-name { padding: 2px 10px 2px 0; white-space: nowrap; position: sticky; left: 0; background: #fff; z-index: 1; border-right: 1px solid #F3F4F6; }
+.ni { display: flex; align-items: center; gap: 7px; }
+.nd { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.td-c { padding: 2px 1px; position: relative; }
+.td-c.ws { border-left: 2px solid #E5E7EB; }
+.ci { width: 26px; height: 28px; border-radius: 4px; position: relative; cursor: default; }
+.ci:hover .tip { display: block; }
+.tip { display: none; position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); background: #1F2937; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 5px; white-space: nowrap; z-index: 50; pointer-events: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.tip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: #1F2937; }
+.section { margin-top: 24px; }
+.section-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #374151; }
+.ev-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F3F4F6; font-size: 12px; }
+.ev-row:last-child { border-bottom: none; }
+.ev-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.ev-name { font-weight: 500; }
+.ev-badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+.ev-detail { color: #6B7280; font-size: 11px; margin-top: 1px; }
+.caveat { margin-top: 20px; padding: 9px 12px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; font-size: 11px; color: #92400E; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const DATA = {
+  generatedAt: "July 9, 2026",
+  windowStart: "2026-07-09",
+  team: [
+    { name: "Hannah Mullally",            short: "Hannah",   email: "hannah.mullally@gusto.com",     color: "#6366F1" },
+    { name: "Marcus Ison",                short: "Marcus",   email: "marcus.ison@gusto.com",          color: "#10B981" },
+    { name: "Danielle Silverston-Harris", short: "Danielle", email: "danielle.silverston@gusto.com",  color: "#F59E0B" },
+    { name: "Amy Vieth",                  short: "Amy",      email: "amy.vieth@gusto.com",            color: "#EF4444" },
+    { name: "Alec Gregorich",             short: "Alec",     email: "alec.gregorich@gusto.com",       color: "#8B5CF6" },
+    { name: "Mike Wittig",                short: "Mike",     email: "mike.wittig@gusto.com",          color: "#EC4899" },
+  ],
+  events: [
+    { email: "amy.vieth@gusto.com",           title: "On Leave (Parental)",              start: "2026-05-04", end: "2026-09-10" },
+    { email: "danielle.silverston@gusto.com", title: "Maternity Leave",                  start: "2026-06-08", end: "2026-10-12" },
+    { email: "hannah.mullally@gusto.com",     title: "OOO: Family Member Funeral",       start: "2026-07-10T07:00:00", end: "2026-07-10T13:00:00" },
+    { email: "hannah.mullally@gusto.com",     title: "OOO: Husband Medical Appointment", start: "2026-07-27T10:00:00", end: "2026-07-27T14:30:00" },
+  ],
+};
+const MA=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DA=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function pd(s){return s?new Date(s.includes('T')?s:s+'T00:00:00'):null;}
+function isLong(ev){const s=pd(ev.start),e=pd(ev.end);return s&&e&&(e-s)>3*86400000;}
+function fmtRange(s,e){const sd=pd(s),ed=pd(e);if(!sd)return '';const f=d=>`${MA[d.getMonth()]} ${d.getDate()}`;if(!ed||f(sd)===f(ed))return `${f(sd)}, ${sd.getFullYear()}`;if(sd.getFullYear()===ed.getFullYear())return `${f(sd)} – ${f(ed)}, ${sd.getFullYear()}`;return `${f(sd)}, ${sd.getFullYear()} – ${f(ed)}, ${ed.getFullYear()}`;}
+function getDays(){const s=new Date(DATA.windowStart+'T00:00:00');return Array.from({length:28},(_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);return d;});}
+function hitsOnDay(email,day){return DATA.events.filter(ev=>ev.email===email).filter(ev=>{const s=pd(ev.start);if(!s)return false;const sd=new Date(s);sd.setHours(0,0,0,0);const ed=ev.end?new Date(pd(ev.end)):new Date(sd);ed.setHours(23,59,59,999);return day>=sd&&day<=ed;});}
+function render(){
+  const days=getDays();
+  const today=new Date(DATA.windowStart+'T00:00:00');today.setHours(0,0,0,0);
+  let prevMo=-1,thD='<th class="th-name"></th>',thDt='<th class="th-name"></th>';
+  days.forEach((d,i)=>{
+    const we=d.getDay()===0||d.getDay()===6,ws=d.getDay()===1&&i>0;
+    const c=(we?'we ':'')+(ws?'ws':'');
+    thD+=`<th class="th-day ${c}">${DA[d.getDay()]}</th>`;
+    const nm=d.getMonth()!==prevMo;prevMo=d.getMonth();
+    thDt+=`<th class="th-date ${c}">${nm?`<span class="ml">${MA[d.getMonth()]}</span>`:''  }${d.getDate()}</th>`;
+  });
+  const rows=DATA.team.map(m=>{
+    const cells=days.map((d,i)=>{
+      const we=d.getDay()===0||d.getDay()===6,ws=d.getDay()===1&&i>0;
+      const hits=hitsOnDay(m.email,d),ooo=hits.length>0;
+      const ev=ooo?hits[0]:null,lng=ooo&&isLong(ev);
+      const bg=ooo?(lng?m.color+'88':m.color+'CC'):(we?'#F9FAFB':'');
+      return `<td class="td-c${ws?' ws':''}" ><div class="ci" style="${bg?`background:${bg};`:''}">${ev?`<div class="tip">${ev.title}</div>`:''}</div></td>`;
+    }).join('');
+    return `<tr><td class="td-name"><div class="ni"><div class="nd" style="background:${m.color}"></div><span>${m.short}</span></div></td>${cells}</tr>`;
+  }).join('');
+  const evList=DATA.events.filter(ev=>{const e=pd(ev.end||ev.start);return e&&e>=today;}).sort((a,b)=>pd(a.start)-pd(b.start));
+  const evHTML=evList.length===0?'<p style="color:#9CA3AF;font-size:12px">No OOO events this window.</p>':evList.map(ev=>{
+    const m=DATA.team.find(t=>t.email===ev.email);if(!m)return '';
+    const lng=isLong(ev),bc=lng?'#D97706':'#4F46E5',bb=lng?'#FEF3C7':'#EEF2FF';
+    return `<div class="ev-row"><div class="ev-dot" style="background:${m.color}"></div><div><div class="ev-name">${m.name}<span class="ev-badge" style="background:${bb};color:${bc}">${lng?'LEAVE':'OOO'}</span></div><div class="ev-detail">${ev.title} &middot; ${fmtRange(ev.start,ev.end)}</div></div></div>`;
+  }).join('');
+  const we=days[days.length-1];
+  document.getElementById('root').innerHTML=`<h1>GRC Team Availability</h1><p class="subtitle">${MA[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()} &ndash; ${MA[we.getMonth()]} ${we.getDate()}, ${we.getFullYear()} &nbsp;&middot;&nbsp; Data as of ${DATA.generatedAt}</p><div class="legend"><div class="legend-item"><div class="legend-swatch" style="background:#6366F188"></div>Extended leave</div><div class="legend-item"><div class="legend-swatch" style="background:#6366F1CC"></div>OOO / partial day</div><div class="legend-item"><div class="legend-swatch" style="background:#F9FAFB;border:1px solid #E5E7EB"></div>Weekend</div></div><div class="calendar-wrap"><table><thead><tr>${thD}</tr><tr>${thDt}</tr></thead><tbody>${rows}</tbody></table></div><div class="section"><div class="section-title">OOO Details</div>${evHTML}</div><div class="caveat">&#9888;&#65039; Reflects OOO events from Google Calendar only. Time off submitted solely in Workday won’t appear automatically.</div>`;
+}
+render();
+</script>
+</body>
+</html>
